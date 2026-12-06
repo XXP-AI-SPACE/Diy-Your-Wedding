@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>订婚拼贴网页 · 设计方案 v1（待讨论）</title>
+<style>
+  :root{
+    --bg:#faf8f5; --paper:#ffffff; --ink:#2b2724; --ink2:#5c554e; --ink3:#8a8179;
+    --line:#e8e2da; --accent:#b5465b; --accent-soft:#f9edf0; --gold:#b8893f;
+    --ok:#2f7a5a; --ok-soft:#eaf5ef; --warn:#b07a1f; --warn-soft:#fbf3e2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.75;font-size:15px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 32px 100px}
+  header{padding:64px 0 40px;border-bottom:1px solid var(--line);margin-bottom:40px}
+  .kicker{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700;text-transform:uppercase}
+  h1{font-size:34px;line-height:1.3;margin:14px 0 12px;letter-spacing:-.02em}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .tag{font-size:12px;padding:5px 12px;border-radius:20px;background:var(--paper);border:1px solid var(--line);color:var(--ink2)}
+  .tag.status{background:var(--accent-soft);border-color:#edcfd6;color:var(--accent);font-weight:700}
+  h2{font-size:22px;margin:56px 0 18px;padding-left:14px;border-left:4px solid var(--accent);line-height:1.4}
+  h3{font-size:17px;margin:28px 0 12px}
+  p{margin:12px 0;color:var(--ink2)}
+  .lead{font-size:16px;color:var(--ink)}
+  table{width:100%;border-collapse:collapse;margin:20px 0;font-size:13.5px;background:var(--paper);
+    border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f4f0eb;font-weight:700;color:var(--ink);font-size:12.5px;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fdfbf8}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tldr{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--accent);
+    border-radius:12px;padding:24px 28px;margin:8px 0 24px}
+  .tldr h3{margin-top:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:20px 0}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .card .n{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.05em}
+  .card h4{margin:8px 0 8px;font-size:15px}
+  .card p{font-size:13px;margin:0}
+  .pill{display:inline-block;font-size:11px;padding:2px 9px;border-radius:12px;font-weight:700}
+  .pill.rec{background:var(--ok-soft);color:var(--ok)}
+  .pill.alt{background:#f0efed;color:var(--ink2)}
+  .pill.p0{background:var(--accent-soft);color:var(--accent)}
+  .pill.p1{background:var(--warn-soft);color:var(--warn)}
+  .pill.p2{background:#f0efed;color:var(--ink2)}
+  .pill.hidden{background:#f0efed;color:var(--ink3)}
+  .pill.vis{background:var(--ok-soft);color:var(--ok)}
+  .note{background:var(--warn-soft);border:1px solid #f0e2c4;border-radius:10px;padding:14px 18px;
+    font-size:13.5px;color:#6b541f;margin:18px 0}
+  .note b{color:#5a4415}
+  code{background:#f3f0ec;border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SFMono-Regular",Consolas,monospace;font-size:12.5px;color:#8a3a4d}
+  pre{background:#26231f;color:#e8e2da;border-radius:10px;padding:18px 20px;overflow:auto;
+    font-size:12.5px;line-height:1.65;margin:16px 0}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .stage{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px;margin:20px 0}
+  .stage svg{display:block;width:100%;height:auto}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:12px;color:var(--ink2)}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0}
+  .flow .step{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px 14px;font-size:13px}
+  .flow .step b{color:var(--accent)}
+  .flow .arw{color:var(--ink3);font-size:16px}
+  ol,ul{margin:12px 0;padding-left:24px;color:var(--ink2)}
+  li{margin:7px 0}
+  .q{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:12px 0}
+  .q .qh{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+  .q .qt{font-weight:700;color:var(--ink);font-size:14.5px}
+  .q .qb{font-size:13.5px;color:var(--ink2)}
+  .q .opt{font-size:12.5px;color:var(--ink3);margin-top:6px}
+  footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink3)}
+  @media(max-width:640px){.wrap{padding:0 18px 60px}h1{font-size:26px}table{font-size:12px}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Design proposal · v1 · 待讨论</div>
+  <h1>订婚拼贴网页 · 设计方案</h1>
+  <p class="lead">上下分屏的轻量拼贴工具：上半区结果展示，下半区 9 张宫崎骏风透明底素材。点击贴入、拖动定位、缩放大小，层级按选择先后——最后选中的置顶，默认位置与大小还原自 <code>订婚.psd</code>。</p>
+  <div class="meta">
+    <span class="tag status">状态：方案讨论中，未动手实现</span>
+    <span class="tag">日期：2026-12-06</span>
+    <span class="tag">PSD：桌面/订婚.psd（274 MB）</span>
+    <span class="tag">素材：9 张 PNG（1024–1536 px）</span>
+    <span class="tag">画布：7016 × 4961（√2 横版）</span>
+  </div>
+</header>
+
+<h2>一、结论先行</h2>
+<div class="tldr">
+  <h3>推荐：原生 DOM + CSS transform + Pointer Events，零依赖单文件 HTML</h3>
+  <p>这个需求的边界非常窄——9 张固定透明底 PNG、点击贴入、拖动、缩放、层级按点击顺序。它是一个<strong>专用拼贴器</strong>，不是通用设计编辑器。<span class="pill rec">推荐</span> 用浏览器原生能力即可完整实现：素材用 <code>&lt;img&gt;</code>，定位用百分比 + CSS transform，拖动/缩放用 Pointer Events 统一鼠标与触摸，层级用 DOM 顺序天然实现「后来居上」。</p>
+  <p><strong>唯一需要拍板的架构分叉是「要不要导出图片」：</strong>不导出 → 全程零依赖，代码量最小；要导出 → 引入 <code>html2canvas</code> 或离屏 Canvas 重绘（见存疑 Q2）。其余市场方案（Fabric.js / Konva.js / h5-editor）对这个场景都属于<strong>能力过剩</strong>。</p>
+</div>
+
+<div class="grid">
+  <div class="card"><div class="n">判断 01</div><h4>不造通用编辑器</h4><p>撤销重做、参考线吸附、图层面板、文字/形状组件都不在需求内，一律不做。</p></div>
+  <div class="card"><div class="n">判断 02</div><h4>坐标用逻辑画布</h4><p>内部统一用 7016×4961 逻辑坐标，CSS 百分比映射，任意屏幕比例一致。</p></div>
+  <div class="card"><div class="n">判断 03</div><h4>层级 = 数组顺序</h4><p>items 数组的 push 顺序就是图层顺序，重新选中也移到末尾，天然满足需求。</p></div>
+</div>
+
+<h2>二、市场方案调研</h2>
+<p>先回答「有没有成熟方案可借鉴复用」——有，但要看清楚每类方案的定位。调研结论如下：</p>
+
+<table>
+<thead><tr><th>方案</th><th>定位 / 许可</th><th>能复用什么</th><th>对本项目的适配度</th></tr></thead>
+<tbody>
+<tr><td><b>原生 DOM + Pointer Events</b> <span class="pill rec">推荐</span></td><td>浏览器原生 · 零依赖</td><td>拖动、缩放、层级全部手写，约 200–300 行</td><td><b>最高</b>。需求窄、固定素材、单文件交付，无框架负担；移动端 Pointer Events 统一处理。</td></tr>
+<tr><td><b>Fabric.js</b></td><td>Canvas 对象模型 · MIT · ~31k★</td><td>成熟的拖拽/缩放/旋转控件、序列化、层级 API</td><td>中。做「像设计工具」的东西很顺手，但需引入 ~1 MB 库；对 9 张固定图是能力过剩，且 Canvas 内图片仍为位图。</td></tr>
+<tr><td><b>Konva.js</b></td><td>场景图 Stage/Layer · MIT · ~15k★</td><td>Transformer 缩放控件、事件、移动端统一交互、框架绑定</td><td>中。交互手感好，适合「交互式业务画布」；同样过剩，导出 PNG 反而方便（见 Q2 备选）。</td></tr>
+<tr><td><b>interact.js</b></td><td>纯交互库 · MIT</td><td>拖拽/缩放/多指手势，不管渲染</td><td>中低。若不想手写手势可引入；但本项目手势逻辑简单，引入库未必省事。</td></tr>
+<tr><td><b>h5-editor / h5maker</b></td><td>开源 H5 可视化编辑器 · Vue2</td><td>图层面板、吸附参考线、撤销重做、导出 H5</td><td><b>低</b>。完整编辑器，工程重、需二次开发；本项目不需要这些能力，改造成本高于自研。</td></tr>
+<tr><td>Canva / 稿定 / 美图</td><td>商业 SaaS</td><td>交互范式可参考</td><td>不可用（闭源）。仅作交互_pattern 参考。</td></tr>
+</tbody>
+</table>
+
+<div class="note"><b>调研洞察：</b>成熟的「画布引擎」很多，但本项目真正的难点不在渲染和手势，而在<b> PSD 坐标的精确还原</b>和<b>上下分屏在手机上的可用性</b>——这两点没有现成库能替你解决，需要自己设计。因此选型上「轻」比「全」更重要。</div>
+
+<h2>三、PSD 解析结果（默认位置 / 大小的依据）</h2>
+<p>我直接解析了 <code>订婚.psd</code> 的图层记录（只读元数据，未加载 274 MB 像素），提取出 13 个图层的边界框。<strong>其中 9 个素材图层正好对应素材库的 9 张 PNG</strong>，另 4 个是背景/调整/隐藏辅助图层。画布为 <b>7016 × 4961</b>（≈ √2，A4 横版比例）。</p>
+
+<div class="stage">
+  <svg viewBox="0 0 700 495" role="img" aria-label="PSD 九张素材默认布局示意图">
+    <rect x="0" y="0" width="700" height="495" fill="#fbf8f4" stroke="#d9d2c8" stroke-width="1"/>
+    <g font-family="-apple-system,sans-serif" font-size="9">
+      <rect x="0" y="0" width="700" height="495" fill="#f3e6e2" fill-opacity=".55" stroke="#c98b7e" stroke-width="1" stroke-dasharray="4 3"/>
+      <text x="8" y="16" fill="#9c5a4c" font-size="10">背景布红（铺底并溢出画布）</text>
+      <rect x="92" y="0" width="518" height="388" fill="#c9a24a" fill-opacity=".25" stroke="#b8893f" stroke-width="1"/>
+      <text x="100" y="16" fill="#8a6620">花艺</text>
+      <rect x="188" y="243" width="371" height="238" fill="#b9a3d6" fill-opacity=".28" stroke="#8063ad" stroke-width="1"/>
+      <text x="196" y="259" fill="#6b4f96">白色桌子</text>
+      <rect x="37" y="280" width="160" height="233" fill="#7fa8c9" fill-opacity=".3" stroke="#3f78a8" stroke-width="1"/>
+      <text x="45" y="296" fill="#2f5f8a">迎宾牌</text>
+      <rect x="206" y="239" width="70" height="93" fill="#d19aa8" fill-opacity=".35" stroke="#b5465b" stroke-width="1"/>
+      <text x="212" y="253" fill="#8a3345" font-size="8">香槟</text>
+      <rect x="286" y="280" width="35" height="47" fill="#d19aa8" fill-opacity=".35" stroke="#b5465b" stroke-width="1"/>
+      <text x="290" y="294" fill="#8a3345" font-size="7">敬酒杯5</text>
+      <rect x="423" y="236" width="82" height="110" fill="#e0b069" fill-opacity=".4" stroke="#a97420" stroke-width="1"/>
+      <text x="429" y="250" fill="#855a15" font-size="8">订婚蛋糕</text>
+      <rect x="574" y="404" width="82" height="86" fill="#9bbb8f" fill-opacity=".38" stroke="#5e8a4e" stroke-width="1"/>
+      <text x="580" y="418" fill="#466b39" font-size="8">布偶猫</text>
+      <rect x="304" y="381" width="84" height="77" fill="#c9a0c0" fill-opacity=".4" stroke="#9a5f8a" stroke-width="1" stroke-dasharray="3 2"/>
+      <text x="310" y="395" fill="#77466a" font-size="8">手捧花*</text>
+    </g>
+  </svg>
+  <div class="legend">
+    <span><i style="background:#c98b7e"></i>铺底背景</span>
+    <span><i style="background:#b8893f"></i>花艺</span>
+    <span><i style="background:#8063ad"></i>白色桌子</span>
+    <span><i style="background:#3f78a8"></i>迎宾牌</span>
+    <span><i style="background:#b5465b"></i>香槟 / 敬酒杯</span>
+    <span><i style="background:#a97420"></i>订婚蛋糕</span>
+    <span><i style="background:#5e8a4e"></i>布偶猫</span>
+    <span><i style="background:#9a5f8a"></i>手捧花（PSD 中为隐藏层）</span>
+  </div>
+</div>
+
+<table>
+<thead><tr><th>素材</th><th>PSD 图层</th><th>可见</th><th>PNG 尺寸</th><th>PSD 位置 (x, y)</th><th>PSD 大小 (w × h)</th><th>画布占比</th></tr></thead>
+<tbody>
+<tr><td>背景布红</td><td>背景布红</td><td><span class="pill vis">是</span></td><td class="num">1536×1024</td><td class="num">-771, -616</td><td class="num">8365 × 5577</td><td class="num">119% × 112%</td></tr>
+<tr><td>花艺</td><td>花艺</td><td><span class="pill vis">是</span></td><td class="num">1536×1024</td><td class="num">918, 0</td><td class="num">5188 × 3891</td><td class="num">74% × 78%</td></tr>
+<tr><td>白色桌子</td><td>白色桌子</td><td><span class="pill vis">是</span></td><td class="num">1536×1024</td><td class="num">1879, 2435</td><td class="num">3719 × 2381</td><td class="num">53% × 48%</td></tr>
+<tr><td>迎宾牌</td><td>迎宾牌</td><td><span class="pill vis">是</span></td><td class="num">1024×1536</td><td class="num">368, 2807</td><td class="num">1603 × 2334</td><td class="num">23% × 47%</td></tr>
+<tr><td>香槟</td><td>香槟</td><td><span class="pill vis">是</span></td><td class="num">1024×1536</td><td class="num">2069, 2391</td><td class="num">701 × 934</td><td class="num">10% × 19%</td></tr>
+<tr><td>敬酒杯5</td><td>敬酒杯5</td><td><span class="pill vis">是</span></td><td class="num">1024×1536</td><td class="num">2868, 2807</td><td class="num">351 × 468</td><td class="num">5% × 9%</td></tr>
+<tr><td>订婚蛋糕</td><td>订婚蛋糕</td><td><span class="pill vis">是</span></td><td class="num">1024×1536</td><td class="num">4241, 2363</td><td class="num">826 × 1100</td><td class="num">12% × 22%</td></tr>
+<tr><td>布偶猫</td><td>布偶猫</td><td><span class="pill vis">是</span></td><td class="num">1024×1024</td><td class="num">5753, 4053</td><td class="num">823 × 857</td><td class="num">12% × 17%</td></tr>
+<tr><td>手捧花</td><td>手捧花</td><td><span class="pill hidden">隐藏层</span></td><td class="num">1024×1536</td><td class="num">3044, 3819</td><td class="num">845 × 770</td><td class="num">12% × 16%</td></tr>
+</tbody>
+</table>
+
+<div class="note"><b>三个必须注意的解析发现：</b><br>
+① <b>背景层</b>：PSD 有一张铺满画布的「背景」图层，但素材库没有对应 PNG。结果区背景怎么处理需确认（Q1）。<br>
+② <b>手捧花</b>：PSD 里是<b>隐藏图层</b>，但素材库提供了这张图——它的默认位置要不要沿用隐藏层坐标？需确认（Q4）。<br>
+③ <b>长宽比不一致</b>：多张 PNG 的宽高比与 PSD 边界框不同（如花艺 1.5 vs 1.33、手捧花 0.67 vs 1.10）。按 PSD 框<b>直接拉伸</b>会变形，按 PNG 原比例<b>适配</b>又会与 PSD 不一致。需确认（Q3）。</div>
+
+<h2>四、系统架构与交互设计</h2>
+
+<h3>4.1 页面结构</h3>
+<div class="flow">
+  <span class="step"><b>上半区</b> 结果展示区<br>固定 √2 画布比例</span><span class="arw">↕</span>
+  <span class="step"><b>下半区</b> 拼贴素材库<br>9 张卡片横排 / 网格</span>
+</div>
+<ul>
+  <li>桌面：上下各占约 50vh；画布在上半区居中，剩余空间留白。</li>
+  <li>手机：上半区约 55vh、下半区约 45vh；素材库横向滚动，卡片足够大（≥ 72px）便于点按。</li>
+  <li>整体禁止页面滚动（<code>touch-action:none</code> 仅作用于画布内元素），避免拖动素材时页面跟着滚。</li>
+</ul>
+
+<h3>4.2 核心交互流程</h3>
+<div class="flow">
+  <span class="step">点击素材库卡片</span><span class="arw">→</span>
+  <span class="step">按 PSD 默认坐标贴入</span><span class="arw">→</span>
+  <span class="step">追加到 items 末尾（置顶）</span><span class="arw">→</span>
+  <span class="step">拖动改位置 / 角点改大小</span><span class="arw">→</span>
+  <span class="step">再点已贴素材可置顶</span>
+</div>
+<ul>
+  <li><b>贴入</b>：首次点击某素材 → 用其 PSD 默认 box 创建 item；已贴过的素材再次点击 → 把它移到 items 末尾（置顶）并选中。</li>
+  <li><b>移动</b>：Pointer Events 监听 <code>pointerdown/move/up</code>，把屏幕位移换算回逻辑坐标，更新 <code>x, y</code>。</li>
+  <li><b>缩放</b>：选中后显示四角控制点，拖动角点等比缩放（锁定 PNG 原始宽高比），更新 <code>w, h</code>。</li>
+  <li><b>层级</b>：items 数组顺序即绘制顺序，后 push 的在上层；点选已有 item 时 <code>splice</code> 后重 push 实现置顶。</li>
+  <li><b>选中反馈</b>：虚线选框 + 四角控制点；点空白处取消选中。</li>
+</ul>
+
+<h3>4.3 数据模型（建议）</h3>
+<pre><code>// 静态素材定义（默认坐标来自 PSD，单位为逻辑像素）
+const MATERIALS = [
+  { id:'bg-red',   name:'背景布红', file:'背景布红_宫崎骏透明底.png', box:[-771,-616,8365,5577], ratio:1536/1024 },
+  { id:'floral',   name:'花艺',     file:'花艺_宫崎骏透明底.png',     box:[918,0,5188,3891],     ratio:1536/1024 },
+  // ... 共 9 条
+];
+const CANVAS = { w:7016, h:4961 };
+
+// 运行时状态
+let items = [];   // [{ uid, materialId, x, y, w, h }]，数组顺序 = 图层顺序
+let selectedUid = null;</code></pre>
+<p>关键约定：所有几何量用 <b>逻辑坐标</b>存储，渲染时转为百分比 <code>left:x/7016*100%</code> 等；拖动时把 pointer 位移按画布实际像素宽换算回逻辑坐标。这样窗口缩放、手机横竖屏切换都不会错位。</p>
+
+<h3>4.4 移动端适配</h3>
+<ul>
+  <li>单指拖动素材；缩放走「选中 → 角点控制点」而非双指捏合（双指捏合与页面缩放冲突，且 9 张素材场景够用）。</li>
+  <li>卡片点按区域不小于 72×72 px；素材库可横向滚动。</li>
+  <li>画布内元素设 <code>touch-action:none</code>，防止拖动时触发页面滚动或下拉刷新。</li>
+</ul>
+
+<h2>五、设计启示</h2>
+<div class="grid">
+  <div class="card"><div class="n">启示 01</div><h4>「最后选择置顶」是最省事的需求</h4><p>用数组顺序天然实现，无需 z-index 计算，也无需图层面板。需求越贴合浏览器原生语义，代码越简单。</p></div>
+  <div class="card"><div class="n">启示 02</div><h4>坐标系是整个实现的地基</h4><p>先用逻辑坐标统一，再做百分比映射。否则桌面拖动正常、手机一换屏就错位，返工成本很高。</p></div>
+  <div class="card"><div class="n">启示 03</div><h4>PSD 是参考，不是施工图</h4><p>隐藏层、背景层、比例不一致都需要人工判断。把「按参考还原」拆成可确认的具体规则，比直接照搬更可靠。</p></div>
+</div>
+
+<h2>六、存疑清单（动手前请拍板）</h2>
+<p>按<strong>对实现破坏面</strong>从大到小排列。P0 会决定架构或视觉成败，P1 影响体验，P2 可后置。</p>
+
+<div class="q"><div class="qh"><span class="pill p0">P0 · Q1</span><span class="qt">结果区背景怎么处理？</span></div>
+<div class="qb">PSD 有一张铺满画布的「背景」图层，但素材库没有对应 PNG。不处理就无法还原原作效果。</div>
+<div class="opt">选项：A. 从 PSD 导出一张背景底图铺在最底层（最还原）｜B. 纯色（米白/红）｜C. 透明棋盘格。</div></div>
+
+<div class="q"><div class="qh"><span class="pill p0">P0 · Q2</span><span class="qt">拼好后要不要「导出图片 / 保存」？</span></div>
+<div class="qb">这是唯一影响技术架构的问题：不导出 → 零依赖 DOM 方案；要导出 → 需引入 html2canvas 或离屏 Canvas 重绘（Konva/Fabric 亦可选）。</div>
+<div class="opt">选项：A. 不需要，只是临时拼着玩｜B. 要导出 PNG 下载｜C. 要保存到本地可再次编辑。</div></div>
+
+<div class="q"><div class="qh"><span class="pill p0">P0 · Q3</span><span class="qt">默认大小按 PSD 框拉伸，还是按 PNG 原比例适配？</span></div>
+<div class="qb">多张素材宽高比与 PSD 边界框不一致（花艺 1.5 vs 1.33、手捧花 0.67 vs 1.10）。前者更还原 PSD 但可能变形，后者不变形但与 PSD 不完全一致。</div>
+<div class="opt">选项：A. 严格按 PSD 框（允许轻微变形）｜B. 按 PNG 原比例、中心对齐塞进 PSD 框｜C. 按 PNG 原比例、宽度对齐 PSD 框。</div></div>
+
+<div class="q"><div class="qh"><span class="pill p0">P0 · Q4</span><span class="qt">手捧花在 PSD 里是隐藏层，默认位置怎么定？</span></div>
+<div class="qb">素材库提供了手捧花，但它在 PSD 中是隐藏的。是否沿用隐藏层的坐标（画面中下偏右）？</div>
+<div class="opt">选项：A. 沿用隐藏层坐标｜B. 放在画面中央偏下｜C. 贴入时固定放到某个自选位置。</div></div>
+
+<div class="q"><div class="qh"><span class="pill p1">P1 · Q5</span><span class="qt">结果区画布比例固定 √2，还是自适应？</span></div>
+<div class="qb">PSD 是 7016×4961（√2）。固定比例最还原，但手机上上半区可能显得扁。是否允许切换竖版（如 3:4）？</div>
+<div class="opt">选项：A. 固定 √2 横版｜B. 固定 4:3｜C. 提供横/竖切换。</div></div>
+
+<div class="q"><div class="qh"><span class="pill p1">P1 · Q6</span><span class="qt">每张素材只能贴一次，还是可重复贴？</span></div>
+<div class="qb">需求说「总计 9 张素材」，倾向每张唯一；但也可以理解成 9 种素材任意多张。</div>
+<div class="opt">选项：A. 每张只能贴一次（符合「9 张素材」表述）｜B. 可重复贴多张。</div></div>
+
+<div class="q"><div class="qh"><span class="pill p1">P1 · Q7</span><span class="qt">缩放方式：只等比缩放，还是要自由缩放 / 旋转？</span></div>
+<div class="qb">需求只说「调整大小」。等比缩放最安全；自由缩放可能拉变形；旋转是否要？</div>
+<div class="opt">选项：A. 四角等比缩放，不旋转（推荐）｜B. 四角自由缩放，不旋转｜C. 加旋转控件。</div></div>
+
+<div class="q"><div class="qh"><span class="pill p1">P1 · Q8</span><span class="qt">手机上用角点缩放，还是双指捏合？</span></div>
+<div class="qb">双指捏合更自然，但和页面缩放冲突、实现复杂；角点控件更可控。</div>
+<div class="opt">选项：A. 只用角点控件（推荐）｜B. 加双指捏合｜C. 提供大小滑块。</div></div>
+
+<div class="q"><div class="qh"><span class="pill p2">P2 · Q9</span><span class="qt">要不要「重置 / 清空」按钮？</span></div>
+<div class="qb">玩坏了想一键回到 PSD 默认布局，是否需要？</div>
+<div class="opt">选项：A. 要重置到默认布局｜B. 要清空全部｜C. 都不要。</div></div>
+
+<div class="q"><div class="qh"><span class="pill p2">P2 · Q10</span><span class="qt">素材加载优化要不要做？</span></div>
+<div class="qb">9 张 PNG 共约 16 MB，放大 5–7 倍显示。宫崎骏水彩风边缘本身柔和，可接受；但首屏加载稍慢。</div>
+<div class="opt">选项：A. 直接用原图，先上线再说｜B. 预处理成 WebP 缩略图 + 原图双份。</div></div>
+
+<h2>七、下一步</h2>
+<p>请你先回答 <b>Q1–Q4（P0）</b>，其余可以先按推荐默认值走。确认后我会：</p>
+<ol>
+  <li>把 9 张素材拷入项目 <code>assets/</code>，按确认规则生成默认坐标配置；</li>
+  <li>做一个 <b>M0 灰盒原型</b>（单文件 HTML，先跑通点击贴入 / 拖动 / 缩放 / 层级）；</li>
+  <li>用浏览器在桌面与手机两种尺寸下端到端验证，再进入视觉打磨。</li>
+</ol>
+
+<footer>
+  订婚拼贴网页 · 设计方案 v1 · 2026-12-06　|　数据源：桌面/订婚.psd（图层元数据解析）+ 素材库 9 张 PNG　|　状态：待讨论，尚未实现
+</footer>
+
+</div>
+</body>
+</html>

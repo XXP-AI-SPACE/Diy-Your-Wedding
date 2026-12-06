@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>订婚拼贴网页 · 设计方案 v2（决策已锁定 · 待确认冲突）</title>
+<style>
+  :root{
+    --bg:#faf8f5; --paper:#ffffff; --ink:#2b2724; --ink2:#5c554e; --ink3:#8a8179;
+    --line:#e8e2da; --accent:#b5465b; --accent-soft:#f9edf0; --gold:#b8893f;
+    --ok:#2f7a5a; --ok-soft:#eaf5ef; --warn:#b07a1f; --warn-soft:#fbf3e2;
+    --danger:#a83a3a; --danger-soft:#fbecec;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.75;font-size:15px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 32px 100px}
+  header{padding:56px 0 36px;border-bottom:1px solid var(--line);margin-bottom:36px}
+  .kicker{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700;text-transform:uppercase}
+  h1{font-size:32px;line-height:1.3;margin:14px 0 12px;letter-spacing:-.02em}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .tag{font-size:12px;padding:5px 12px;border-radius:20px;background:var(--paper);border:1px solid var(--line);color:var(--ink2)}
+  .tag.status{background:var(--danger-soft);border-color:#f0cccc;color:var(--danger);font-weight:700}
+  h2{font-size:22px;margin:52px 0 18px;padding-left:14px;border-left:4px solid var(--accent);line-height:1.4}
+  h3{font-size:17px;margin:28px 0 12px}
+  p{margin:12px 0;color:var(--ink2)}
+  .lead{font-size:16px;color:var(--ink)}
+  table{width:100%;border-collapse:collapse;margin:20px 0;font-size:13.5px;background:var(--paper);
+    border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f4f0eb;font-weight:700;color:var(--ink);font-size:12.5px;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tldr{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--accent);
+    border-radius:12px;padding:24px 28px;margin:8px 0 24px}
+  .tldr h3{margin-top:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:20px 0}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .card .n{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.05em}
+  .card h4{margin:8px 0 8px;font-size:15px}
+  .card p{font-size:13px;margin:0}
+  .pill{display:inline-block;font-size:11px;padding:2px 9px;border-radius:12px;font-weight:700}
+  .pill.rec{background:var(--ok-soft);color:var(--ok)}
+  .pill.lock{background:var(--ok-soft);color:var(--ok)}
+  .pill.new{background:var(--accent-soft);color:var(--accent)}
+  .pill.p0{background:var(--danger-soft);color:var(--danger)}
+  .pill.p1{background:var(--warn-soft);color:var(--warn)}
+  .pill.p2{background:#f0efed;color:var(--ink2)}
+  .pill.hidden{background:#f0efed;color:var(--ink3)}
+  .pill.vis{background:var(--ok-soft);color:var(--ok)}
+  .note{background:var(--warn-soft);border:1px solid #f0e2c4;border-radius:10px;padding:14px 18px;
+    font-size:13.5px;color:#6b541f;margin:18px 0}
+  .note b{color:#5a4415}
+  .danger{background:var(--danger-soft);border:1px solid #f0cccc;border-radius:10px;padding:16px 20px;
+    font-size:13.5px;color:#8a3030;margin:18px 0}
+  .danger b{color:#752525}
+  code{background:#f3f0ec;border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"SFMono-Regular",Consolas,monospace;font-size:12.5px;color:#8a3a4d}
+  pre{background:#26231f;color:#e8e2da;border-radius:10px;padding:18px 20px;overflow:auto;
+    font-size:12.5px;line-height:1.65;margin:16px 0}
+  pre code{background:none;border:none;color:inherit;padding:0}
+  .stage{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px;margin:20px 0}
+  .stage svg{display:block;width:100%;height:auto}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0}
+  .flow .step{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px 14px;font-size:13px}
+  .flow .step b{color:var(--accent)}
+  .flow .arw{color:var(--ink3);font-size:16px}
+  ol,ul{margin:12px 0;padding-left:24px;color:var(--ink2)}
+  li{margin:7px 0}
+  .q{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:12px 0}
+  .q.block{border-left:4px solid var(--danger)}
+  .q .qh{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+  .q .qt{font-weight:700;color:var(--ink);font-size:14.5px}
+  .q .qb{font-size:13.5px;color:var(--ink2)}
+  .q .opt{font-size:12.5px;color:var(--ink3);margin-top:6px}
+  .chg{background:var(--ok-soft);border:1px solid #cfe6d8;border-radius:10px;padding:14px 18px;
+    font-size:13.5px;color:#256044;margin:18px 0}
+  footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink3)}
+  @media(max-width:640px){.wrap{padding:0 18px 60px}h1{font-size:26px}table{font-size:12px}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Design proposal · v2 · 决策已锁定</div>
+  <h1>订婚拼贴网页 · 设计方案 v2</h1>
+  <p class="lead">上下分屏的轻量拼贴工具：上半区白底结果展示，下半区 9 张宫崎骏风透明底素材。点击贴入、拖动定位、等比缩放，层级按选择先后——最后选中的置顶。默认位置与大小严格还原 <code>订婚.psd</code>；新增全屏模式供截图。</p>
+  <div class="meta">
+    <span class="tag status">状态：4 项决策已锁定 · 2 处新冲突待确认</span>
+    <span class="tag">日期：2026-12-06</span>
+    <span class="tag">基于 v1 + 你的 4 项回答</span>
+    <span class="tag">画布：7016 × 4961（√2 横版）</span>
+  </div>
+</header>
+
+<h2>零、本版更新摘要</h2>
+<div class="chg">
+  <b>v1 → v2 变更：</b>① 锁定 Q1 背景纯白、Q2 不导出改为全屏、Q3 严格按 PSD 尺寸、Q4 手捧花居中（大小参考 PSD）；② 新增「全屏模式」完整设计章节（原方案缺失）；③ 新增「尺寸冲突预警」——严格按 PSD 会导致 6 张素材变形，其中手捧花 64.6%；④ 更新数据模型与存疑清单（Q1–Q4 已关闭，新增待确认项）。
+</div>
+
+<h2>一、已锁定决策</h2>
+<table>
+<thead><tr><th>编号</th><th>议题</th><th>你的决定</th><th>对方案的影响</th></tr></thead>
+<tbody>
+<tr><td>Q1</td><td>结果区背景</td><td><b>纯色白色</b> <span class="pill lock">已锁</span></td><td>画布底色 <code>#fff</code>；PSD 的「背景」图层不使用。背景布红作为可选素材保留（见待确认 C）。</td></tr>
+<tr><td>Q2</td><td>导出 / 保存</td><td><b>不导出</b>，改为<b>全屏按钮</b>供截图 <span class="pill new">新增需求</span></td><td>移除导出模块；新增全屏模式设计与移动端伪全屏降级（见第三章）。</td></tr>
+<tr><td>Q3</td><td>默认大小</td><td><b>严格按 PSD 框</b> <span class="pill lock">已锁</span></td><td>素材按 PSD 边界框尺寸拉伸显示，不做比例适配；变形预警见第二章。</td></tr>
+<tr><td>Q4</td><td>手捧花</td><td><b>放正中间，大小参考 PSD</b> <span class="pill lock">已锁</span></td><td>位置改为画布中心 <code>(3085, 2095)</code>；尺寸仍取 PSD 框 845×770 → 触发变形冲突（见待确认 A）。</td></tr>
+</tbody>
+</table>
+
+<h2>二、尺寸冲突预警（按你的要求提前告知）</h2>
+<p>你选择了「严格按 PSD 大小」。我逐张计算了 PSD 框宽高比与 PNG 原始宽高比的差异——<b>9 张中有 6 张会变形</b>，其中 1 张严重、4 张中等、1 张轻微。下表正数=横向拉宽，负数=横向压窄：</p>
+
+<table>
+<thead><tr><th>素材</th><th>PSD 框</th><th>PSD 比例</th><th>PNG 比例</th><th>横向变形</th><th>程度</th></tr></thead>
+<tbody>
+<tr><td>手捧花</td><td class="num">845 × 770</td><td class="num">1.097</td><td class="num">0.667</td><td class="num" style="color:var(--danger);font-weight:700">+64.6%</td><td><span class="pill p0">严重</span></td></tr>
+<tr><td>订婚蛋糕</td><td class="num">826 × 1100</td><td class="num">0.751</td><td class="num">0.667</td><td class="num">+12.6%</td><td><span class="pill p1">中等</span></td></tr>
+<tr><td>香槟</td><td class="num">701 × 934</td><td class="num">0.751</td><td class="num">0.667</td><td class="num">+12.6%</td><td><span class="pill p1">中等</span></td></tr>
+<tr><td>敬酒杯5</td><td class="num">351 × 468</td><td class="num">0.750</td><td class="num">0.667</td><td class="num">+12.5%</td><td><span class="pill p1">中等</span></td></tr>
+<tr><td>花艺</td><td class="num">5188 × 3891</td><td class="num">1.333</td><td class="num">1.500</td><td class="num">−11.1%</td><td><span class="pill p1">中等</span></td></tr>
+<tr><td>白色桌子</td><td class="num">3719 × 2381</td><td class="num">1.562</td><td class="num">1.500</td><td class="num">+4.1%</td><td><span class="pill p2">轻微</span></td></tr>
+<tr><td>布偶猫</td><td class="num">823 × 857</td><td class="num">0.960</td><td class="num">1.000</td><td class="num">−4.0%</td><td><span class="pill p2">轻微</span></td></tr>
+<tr><td>迎宾牌</td><td class="num">1603 × 2334</td><td class="num">0.687</td><td class="num">0.667</td><td class="num">+3.0%</td><td><span class="pill p2">轻微</span></td></tr>
+<tr><td>背景布红</td><td class="num">8365 × 5577</td><td class="num">1.500</td><td class="num">1.500</td><td class="num">0.0%</td><td><span class="pill vis">无变形</span></td></tr>
+</tbody>
+</table>
+
+<div class="danger">
+  <b>最严重：手捧花。</b>PSD 框是横版（845×770），但 PNG 是竖版（1024×1536）。严格按 PSD 尺寸会把它横向拉宽 64.6%——花束会被压扁成横条。这与「大小参考 PSD、放正中间」的直觉冲突，需要你二选一（见待确认 A）。其余 8 张变形在 13% 以内，视觉上基本可接受。
+</div>
+
+<h2>三、新增需求：全屏模式设计</h2>
+<p>你的目的是<b>截图时去掉 UI 干扰</b>。因此全屏不是简单地把画布放大，而是一套独立的「展示态」。原 v1 方案没有这块，本版补齐：</p>
+
+<h3>3.1 全屏态行为规范</h3>
+<table>
+<thead><tr><th>元素</th><th>编辑态</th><th>全屏展示态</th></tr></thead>
+<tbody>
+<tr><td>画布 + 已贴素材</td><td>显示</td><td><b>显示</b>，等比例居中铺满可视区</td></tr>
+<tr><td>下半区素材库</td><td>显示</td><td><b>隐藏</b></td></tr>
+<tr><td>选中框 / 缩放控制点</td><td>选中时显示</td><td><b>强制隐藏</b>（否则截图中会带框）</td></tr>
+<tr><td>顶部说明 / 工具条</td><td>显示</td><td><b>隐藏</b></td></tr>
+<tr><td>退出入口</td><td>—</td><td>右上角半透明「退出」按钮；桌面额外支持 <code>Esc</code></td></tr>
+</tbody>
+</table>
+
+<h3>3.2 全屏进入方式</h3>
+<div class="flow">
+  <span class="step">编辑态点「全屏」按钮</span><span class="arw">→</span>
+  <span class="step">清除选中态</span><span class="arw">→</span>
+  <span class="step">进入展示态（隐藏全部 UI）</span><span class="arw">→</span>
+  <span class="step">Esc / 退出按钮还原</span>
+</div>
+<p><b>关键：</b>进入全屏前必须清除选中态，否则虚线框会被截进去。退出后恢复进入前的编辑状态（素材位置、层级不变）。</p>
+
+<h3>3.3 桌面与手机的实现差异</h3>
+<ul>
+  <li><b>桌面</b>：优先用 Fullscreen API（<code>requestFullscreen()</code>），可连浏览器地址栏一起隐藏，截图最干净；失败则降级到 CSS 伪全屏。</li>
+  <li><b>手机</b>：iOS Safari 不支持脚本触发的非视频全屏，统一用 CSS 伪全屏（<code>position:fixed; inset:0</code> 覆盖层）。<b>限制</b>：浏览器地址栏/系统状态栏仍在，截图中会保留——这是平台限制，无解，需提前知晓。</li>
+  <li><b>推荐操作</b>：桌面截图用 <code>F11</code> 浏览器真全屏 + 本页全屏按钮；手机截图用系统截屏后裁掉状态栏。</li>
+</ul>
+
+<div class="note"><b>补充提醒：</b>既然不导出，就完全依赖系统截图。桌面高分屏截图清晰度取决于屏幕分辨率；手机同理。画布用纯 CSS 渲染，放大不会模糊，但 PNG 源图只有 1024–1536 px，在 4K 屏上放大到 5000+ px 时细节会软——宫崎骏水彩风边缘本身柔和，影响有限。</div>
+
+<h2>四、PSD 解析结果（默认位置依据）</h2>
+<p>只读解析 <code>订婚.psd</code>（274 MB，未加载像素），画布 <b>7016 × 4961</b>（√2 横版）。13 个图层中 9 个素材图层与素材库 9 张 PNG 一一对应。下表已按你的决策更新——<b>手捧花位置改为画布中心</b>。</p>
+
+<div class="stage">
+  <svg viewBox="0 0 700 495" role="img" aria-label="更新后的九张素材默认布局，手捧花移至画布中心">
+    <rect x="0" y="0" width="700" height="495" fill="#ffffff" stroke="#d9d2c8" stroke-width="1"/>
+    <g font-family="-apple-system,sans-serif" font-size="9">
+      <rect x="0" y="0" width="700" height="495" fill="#f3e6e2" fill-opacity=".5" stroke="#c98b7e" stroke-width="1" stroke-dasharray="4 3"/>
+      <text x="8" y="16" fill="#9c5a4c" font-size="10">背景布红（可选素材，铺底并溢出）</text>
+      <rect x="92" y="0" width="518" height="388" fill="#c9a24a" fill-opacity=".25" stroke="#b8893f" stroke-width="1"/>
+      <text x="100" y="16" fill="#8a6620">花艺</text>
+      <rect x="188" y="243" width="371" height="238" fill="#b9a3d6" fill-opacity=".28" stroke="#8063ad" stroke-width="1"/>
+      <text x="196" y="259" fill="#6b4f96">白色桌子</text>
+      <rect x="37" y="280" width="160" height="233" fill="#7fa8c9" fill-opacity=".3" stroke="#3f78a8" stroke-width="1"/>
+      <text x="45" y="296" fill="#2f5f8a">迎宾牌</text>
+      <rect x="206" y="239" width="70" height="93" fill="#d19aa8" fill-opacity=".35" stroke="#b5465b" stroke-width="1"/>
+      <text x="212" y="253" fill="#8a3345" font-size="8">香槟</text>
+      <rect x="286" y="280" width="35" height="47" fill="#d19aa8" fill-opacity=".35" stroke="#b5465b" stroke-width="1"/>
+      <text x="290" y="294" fill="#8a3345" font-size="7">敬酒杯5</text>
+      <rect x="423" y="236" width="82" height="110" fill="#e0b069" fill-opacity=".4" stroke="#a97420" stroke-width="1"/>
+      <text x="429" y="250" fill="#855a15" font-size="8">订婚蛋糕</text>
+      <rect x="574" y="404" width="82" height="86" fill="#9bbb8f" fill-opacity=".38" stroke="#5e8a4e" stroke-width="1"/>
+      <text x="580" y="418" fill="#466b39" font-size="8">布偶猫</text>
+      <rect x="308" y="209" width="84" height="77" fill="#c9a0c0" fill-opacity=".55" stroke="#9a5f8a" stroke-width="2" stroke-dasharray="3 2"/>
+      <text x="314" y="223" fill="#77466a" font-size="8">手捧花（居中）</text>
+    </g>
+  </svg>
+</div>
+
+<table>
+<thead><tr><th>素材</th><th>默认位置 (x, y)</th><th>默认大小 (w × h)</th><th>来源</th></tr></thead>
+<tbody>
+<tr><td>背景布红</td><td class="num">-771, -616</td><td class="num">8365 × 5577</td><td>PSD 原坐标（溢出画布）</td></tr>
+<tr><td>花艺</td><td class="num">918, 0</td><td class="num">5188 × 3891</td><td>PSD 原坐标</td></tr>
+<tr><td>白色桌子</td><td class="num">1879, 2435</td><td class="num">3719 × 2381</td><td>PSD 原坐标</td></tr>
+<tr><td>迎宾牌</td><td class="num">368, 2807</td><td class="num">1603 × 2334</td><td>PSD 原坐标</td></tr>
+<tr><td>香槟</td><td class="num">2069, 2391</td><td class="num">701 × 934</td><td>PSD 原坐标</td></tr>
+<tr><td>敬酒杯5</td><td class="num">2868, 2807</td><td class="num">351 × 468</td><td>PSD 原坐标</td></tr>
+<tr><td>订婚蛋糕</td><td class="num">4241, 2363</td><td class="num">826 × 1100</td><td>PSD 原坐标</td></tr>
+<tr><td>布偶猫</td><td class="num">5753, 4053</td><td class="num">823 × 857</td><td>PSD 原坐标</td></tr>
+<tr><td><b>手捧花</b></td><td class="num"><b>3085, 2095</b></td><td class="num">845 × 770</td><td><b>居中（你的决策）</b>，尺寸取 PSD</td></tr>
+</tbody>
+</table>
+
+<h2>五、系统架构与数据模型（已更新）</h2>
+<h3>5.1 交互流程</h3>
+<div class="flow">
+  <span class="step">点素材库卡片</span><span class="arw">→</span>
+  <span class="step">按默认坐标贴入并置顶</span><span class="arw">→</span>
+  <span class="step">拖动改位置 / 角点改大小</span><span class="arw">→</span>
+  <span class="step">点「全屏」进入展示态</span><span class="arw">→</span>
+  <span class="step">系统截图</span>
+</div>
+
+<h3>5.2 数据模型</h3>
+<pre><code>const CANVAS = { w:7016, h:4961, bg:'#ffffff' };
+const MATERIALS = [
+  { id:'bg-red', name:'背景布红', file:'背景布红_宫崎骏透明底.png', box:[-771,-616,8365,5577] },
+  { id:'floral', name:'花艺',     file:'花艺_宫崎骏透明底.png',     box:[918,0,5188,3891] },
+  // ... 共 9 条；手捧花 box 已改为 [3085,2095,845,770]
+];
+let items = [];          // [{ uid, materialId, x, y, w, h }]，数组顺序 = 图层顺序
+let selectedUid = null;  // 进入全屏前强制置 null
+let isFullscreen = false;</code></pre>
+<p>关键约定：<b>逻辑坐标存储、百分比映射渲染</b>。<code>left:x/7016*100%</code>；拖动时把 pointer 位移按画布实际像素宽换算回逻辑坐标。这是「严格按 PSD」能精确落地的前提。</p>
+
+<h3>5.3 缩放策略</h3>
+<p>按 Q3「严格按 PSD 大小」——<b>初始尺寸</b>完全照搬 PSD 框（允许变形）。但用户<b>手动缩放</b>时建议锁定 PNG 原始宽高比，避免越调越扁；这是操作行为，不违背默认还原要求。见待确认 D。</p>
+
+<h2>六、方案完整性评估</h2>
+<div class="tldr">
+  <h3>结论：核心链路已完整，但有 2 处新冲突 + 4 项未拍板，建议确认后再开工</h3>
+  <p>你回答的 4 个 P0 已让<b>主流程闭环</b>（白底 → 点击贴入 → 拖动缩放 → 置顶 → 全屏截图）。但你的回答本身带来了 <b>2 个原方案没有的新问题</b>：全屏模式（已补设计）和手捧花尺寸冲突（未解决）；另有背景布红定位等 4 项细节未定。这些不阻塞写 M0 原型，但会影响最终效果，建议先确认。</p>
+</div>
+
+<h2>七、待确认清单（按破坏面排序）</h2>
+
+<div class="q block"><div class="qh"><span class="pill p0">A · 必须</span><span class="qt">手捧花变形 64.6%，怎么选？</span></div>
+<div class="qb">你选了「严格按 PSD 尺寸」+「手捧花居中，大小参考 PSD」，但 PSD 框是横版、PNG 是竖版，严格照搬会把花束压扁。</div>
+<div class="opt">A1. 仍按 PSD 845×770 拉伸（接受变形，最还原 PSD）｜A2. 按原比例缩到 513×770（高度对齐 PSD、不变形）｜A3. 按原比例缩到 845×1267（宽度对齐 PSD、不变形，但比 PSD 大）。推荐 A2。</div></div>
+
+<div class="q block"><div class="qh"><span class="pill p0">B · 必须</span><span class="qt">全屏态画布如何适配屏幕？</span></div>
+<div class="qb">画布是 √2 横版。手机竖屏全屏时，等比缩放会留大量上下白边；铺满则会裁切掉素材。</div>
+<div class="opt">B1. 等比居中留白（推荐，截图完整）｜B2. 铺满裁切（截图更满，但边缘素材可能被切）｜B3. 手机提示横屏后全屏。</div></div>
+
+<div class="q"><div class="qh"><span class="pill p1">C · 建议</span><span class="qt">背景布红这张素材还留吗？</span></div>
+<div class="qb">你说背景用纯白，但素材库 9 张里包含「背景布红」（PSD 中是铺底图）。若保留为可选素材，用户点它会盖住纯白背景。</div>
+<div class="opt">C1. 保留为可选素材，默认不贴（推荐，仍是 9 张）｜C2. 从素材库移除（剩 8 张）｜C3. 默认已贴好作为底图。</div></div>
+
+<div class="q"><div class="qh"><span class="pill p1">D · 建议</span><span class="qt">手动缩放时是否锁原比例？</span></div>
+<div class="qb">默认尺寸严格按 PSD（允许变形），但手动调整时锁比例可避免越调越扁。</div>
+<div class="opt">D1. 锁定原比例（推荐）｜D2. 自由拉伸（和默认行为一致）。</div></div>
+
+<div class="q"><div class="qh"><span class="pill p1">E · 建议</span><span class="qt">每张素材只能贴一次吗？</span></div>
+<div class="qb">「总计 9 张素材」倾向每张唯一；重复点击已贴素材 = 置顶（不新增）。</div>
+<div class="opt">E1. 每张唯一，重复点击仅置顶（推荐）｜E2. 可重复贴多张。</div></div>
+
+<div class="q"><div class="qh"><span class="pill p2">F · 可后置</span><span class="qt">要不要「重置到默认布局」按钮？</span></div>
+<div class="qb">玩乱后一键恢复 PSD 默认布局 + 手捧花居中。</div>
+<div class="opt">F1. 要（推荐）｜F2. 不要。</div></div>
+
+<h2>八、下一步</h2>
+<p>请确认 <b>A、B</b>（必须）+ <b>C、D、E</b>（建议，可用推荐值）。确认后我立即开工：</p>
+<ol>
+  <li>把 9 张素材拷入项目 <code>assets/</code>，按确认规则生成默认坐标配置；</li>
+  <li>做 <b>M0 灰盒原型</b>（单文件 HTML）：点击贴入 → 拖动 → 缩放 → 置顶 → 全屏按钮；</li>
+  <li>浏览器桌面 + 手机两种尺寸端到端验证，重点测全屏态是否带 UI 残留、层级是否正确。</li>
+</ol>
+
+<footer>
+  订婚拼贴网页 · 设计方案 v2 · 2026-12-06　|　基于 v1 + 用户 4 项决策　|　状态：核心闭环完成，2 处冲突待确认，尚未实现
+</footer>
+
+</div>
+</body>
+</html>

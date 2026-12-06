@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>【开发版】订婚拼贴 · M0 灰盒原型</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#f4f1ed;color:#2b2724}
+  #app{display:flex;flex-direction:column;height:100%}
+  #topbar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fff;border-bottom:1px solid #e8e2da;font-size:13px}
+  #topbar .title{font-weight:700;font-size:15px;margin-right:auto}
+  #topbar .title small{font-weight:400;color:#8a8179;font-size:11px;margin-left:8px}
+  button{font:inherit;font-size:12px;padding:7px 13px;border:1px solid #d9d2c8;background:#fff;border-radius:8px;cursor:pointer;color:#2b2724}
+  button:hover{background:#faf8f5}
+  button.primary{background:#b5465b;color:#fff;border-color:#b5465b}
+  button.primary:hover{background:#a03a4d}
+  #stageWrap{flex:1 1 55%;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px;background:#ece8e2;overflow:hidden}
+  #stage{position:relative;background:#fff;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.08)}
+  .item{position:absolute;touch-action:none;cursor:grab;user-select:none}
+  .item:active{cursor:grabbing}
+  .item img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}
+  .item.selected{outline:1.5px dashed #b5465b;outline-offset:0}
+  #hLayer{position:fixed;inset:0;pointer-events:none;z-index:60}
+  .h{position:absolute;width:14px;height:14px;background:#fff;border:1.5px solid #b5465b;border-radius:3px;pointer-events:auto;touch-action:none}
+  .h.tl{cursor:nwse-resize}
+  .h.tr{cursor:nesw-resize}
+  .h.bl{cursor:nesw-resize}
+  .h.br{cursor:nwse-resize}
+  #library{flex:0 0 44%;max-height:44%;background:#fff;border-top:1px solid #e8e2da;display:flex;flex-direction:column;min-height:0}
+  #library .libhead{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:12px;color:#8a8179;border-bottom:1px solid #f0ece6}
+  #libTabs{flex:0 0 auto;display:flex;gap:0;border-bottom:1px solid #e8e2da;background:#fcfaf7}
+  #libTabs .tab{flex:0 0 auto;padding:9px 18px;font-size:13px;color:#8a8179;cursor:pointer;border-bottom:2px solid transparent;user-select:none;-webkit-user-select:none}
+  #libTabs .tab.on{color:#b5465b;border-bottom-color:#b5465b;font-weight:700}
+  #libTabs .tab .n{font-size:11px;color:#aaa39b;margin-left:4px}
+  .libpanel{flex:1;min-height:0;display:none;flex-direction:column}
+  .libpanel.on{display:flex}
+  #libGrid,#customGrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(9,minmax(76px,1fr));gap:8px;padding:10px 16px;align-content:start}
+  #customBar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:7px 16px;border-bottom:1px solid #f0ece6;font-size:12px;color:#8a8179}
+  #customBar .tip{min-width:0;flex:1 1 auto;font-size:11px;line-height:1.4}
+  #customBar .spacer{margin-left:auto}
+  #btnUpload{padding:5px 11px;font-size:12px;white-space:nowrap;flex:0 0 auto}
+  #customLimit{flex:0 0 auto;white-space:nowrap}
+  #fileInput{display:none}
+  .mat{position:relative;border:1px solid #e8e2da;border-radius:9px;background:#faf8f5;padding:5px;cursor:pointer;text-align:center;min-width:0}
+  .mat:hover{border-color:#b5465b;background:#fdf7f8}
+  .mat.used{border-color:#c9dfd2;background:#f4faf6}
+  .mat img{width:100%;height:56px;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none}
+  .mat .nm{font-size:11px;color:#5c554e;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mat .badge{position:absolute;top:3px;right:3px;font-size:9px;background:#2f7a5a;color:#fff;border-radius:8px;padding:0 5px;line-height:14px}
+  /* 长按/按住进入删除模式：抖动 + 叉号 */
+  .mat.custom{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+  .mat.custom.shake{animation:shake .28s infinite;z-index:2}
+  @keyframes shake{0%{transform:rotate(-1.6deg)}25%{transform:rotate(1.6deg)}50%{transform:rotate(-1.6deg)}75%{transform:rotate(1.6deg)}100%{transform:rotate(-1.6deg)}}
+  .mat .del{display:none;position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#b5465b;color:#fff;border:2px solid #fff;font-size:14px;line-height:16px;text-align:center;cursor:pointer;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+  .mat.custom.shake .del{display:block}
+  .mat.custom.shake{cursor:default}
+  .mat.empty-tip{grid-column:1/-1;border:1px dashed #d9d2c8;background:transparent;color:#a39b92;cursor:default;padding:18px 10px;font-size:12px;line-height:1.7}
+  .mat.empty-tip:hover{border-color:#d9d2c8;background:transparent}
+  #hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:11px;color:#8a8179;background:rgba(255,255,255,.85);padding:4px 10px;border-radius:12px;pointer-events:none}
+  body.fullscreen #topbar,body.fullscreen #library,body.fullscreen #hint,body.fullscreen #hLayer{display:none!important}
+  body.fullscreen #stageWrap{flex:1 1 100%;max-height:100%;padding:0;background:#fff}
+  #fsExit{position:fixed;top:14px;right:14px;z-index:99;display:none;background:rgba(255,255,255,.82);border:1px solid #d9d2c8;border-radius:20px;padding:8px 14px;font-size:12px;cursor:pointer}
+  body.fullscreen #fsExit{display:block}
+  @media(max-width:700px){
+    #libGrid,#customGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px 12px;align-content:start}
+    .mat img{height:62px}
+    .mat .nm{font-size:12px}
+    #libTabs .tab{padding:8px 16px;font-size:12px}
+    #customBar{padding:6px 12px}
+    #topbar{padding:8px 12px;gap:8px}
+    #topbar .title{font-size:13px}
+    #topbar .title small{display:none}
+    #stageWrap{flex-basis:52%;padding:8px}
+    #library{flex-basis:48%;max-height:48%}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="title">订婚拼贴 <small>M0 灰盒 · 点击素材贴入 / 拖动 / 角点缩放 / 后选置顶</small></div>
+    <span id="cnt" style="color:#8a8179">已贴 0/11</span>
+    <button id="btnReset">重置</button>
+    <button id="btnFull" class="primary">全屏截图</button>
+  </div>
+  <div id="stageWrap"><div id="stage"></div></div>
+  <div id="library">
+    <div id="libTabs">
+      <div class="tab on" data-tab="builtin">拼贴素材库<span class="n">11</span></div>
+      <div class="tab" data-tab="custom">自定义素材库<span class="n" id="customTabN">0/20</span></div>
+    </div>
+    <div class="libpanel on" id="panelBuiltin">
+      <div class="libhead"><span>拼贴素材库（11 张）</span><span style="margin-left:auto">点一张贴入；再点已贴的移除</span></div>
+      <div id="libGrid"></div>
+    </div>
+    <div class="libpanel" id="panelCustom">
+      <div id="customBar"><span class="tip">点选贴入/再点移除 · 长按（手机）或按住 500ms（桌面）进删除模式</span><button id="btnUpload">+ 上传图片</button><span id="customLimit">0/20</span></div>
+      <div id="customGrid"></div>
+    </div>
+  </div>
+</div>
+<div id="fsExit">退出全屏 (Esc)</div>
+<div id="hLayer"></div>
+<input type="file" id="fileInput" accept="image/*" multiple>
+
+<script>
+const CANVAS = { w:7016, h:4961 };
+const MATERIALS = [
+  {id:'bg',    name:'背景布红', file:'assets/背景布红_宫崎骏透明底.png', x:-771, y:-616, w:8365, h:5577},
+  {id:'flower',name:'花艺',     file:'assets/花艺_宫崎骏透明底.png',     x:918,  y:0,    w:5188, h:3459},
+  {id:'table', name:'白色桌子', file:'assets/白色桌子_宫崎骏透明底.png', x:1879, y:2435, w:3572, h:2381},
+  {id:'sign',  name:'迎宾牌',   file:'assets/迎宾牌_宫崎骏透明底.png',   x:306,  y:2807, w:1680, h:2334},
+  {id:'champ', name:'香槟',     file:'assets/香槟_宫崎骏透明底.png',     x:2069, y:2391, w:623,  h:934},
+  {id:'glass', name:'敬酒杯5',  file:'assets/敬酒杯5_宫崎骏透明底.png',  x:2868, y:2807, w:312,  h:468},
+  {id:'cake1', name:'蛋糕1',    file:'assets/蛋糕1_宫崎骏透明底.png',    x:4150, y:2400, w:660,  h:493},
+  {id:'cake2', name:'蛋糕2',    file:'assets/蛋糕2_宫崎骏透明底.png',    x:4850, y:2400, w:660,  h:467},
+  {id:'cake3', name:'蛋糕3',    file:'assets/蛋糕3_宫崎骏透明底.png',    x:5550, y:2400, w:660,  h:530},
+  {id:'cat',   name:'布偶猫',   file:'assets/布偶猫_宫崎骏透明底.png',   x:5753, y:4053, w:823,  h:823},
+  {id:'bouq',  name:'手捧花',   file:'assets/手捧花_宫崎骏透明底.png',   x:3252, y:2096, w:513,  h:770}
+];
+MATERIALS.forEach(m => m.aspect = m.w / m.h);
+
+const stage = document.getElementById('stage');
+const stageWrap = document.getElementById('stageWrap');
+const libGrid = document.getElementById('libGrid');
+const customGrid = document.getElementById('customGrid');
+const cnt = document.getElementById('cnt');
+const hLayer = document.getElementById('hLayer');
+const fileInput = document.getElementById('fileInput');
+const MAX_CUSTOM = 20;
+let customMaterials = [];   // {uid,name,dataUrl,w,h,aspect}
+let customSeq = 1;
+let curTab = 'builtin';
+let deleteMode = false;
+let pressTimer = null;
+let pressMoved = false;
+let items = [];
+let selectedUid = null;
+let seq = 1;
+let drag = null;
+
+function fitStage(){
+  const cs = getComputedStyle(stageWrap);
+  const W = stageWrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const H = stageWrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const ar = CANVAS.w / CANVAS.h;
+  let sw = W, sh = W / ar;
+  if(sh > H){ sh = H; sw = H * ar; }
+  stage.style.width = Math.round(sw) + 'px';
+  stage.style.height = Math.round(sh) + 'px';
+  updateHandles();
+}
+
+function handleXY(it, c){
+  const r = stage.getBoundingClientRect();
+  const x = r.left + it.x / CANVAS.w * r.width;
+  const y = r.top  + it.y / CANVAS.h * r.height;
+  const w = it.w / CANVAS.w * r.width;
+  const h = it.h / CANVAS.h * r.height;
+  const raw = {tl:[x,y], tr:[x+w,y], bl:[x,y+h], br:[x+w,y+h]}[c];
+  const cx = Math.max(r.left + 8, Math.min(r.right - 8, raw[0]));
+  const cy = Math.max(r.top + 8, Math.min(r.bottom - 8, raw[1]));
+  return [cx, cy];
+}
+function buildHandles(){
+  hLayer.innerHTML = '';
+  if(!selectedUid || isFS) return;
+  const it = items.find(i=>i.uid===selectedUid);
+  if(!it) return;
+  ['tl','tr','bl','br'].forEach(c=>{
+    const d = document.createElement('div');
+    d.className = 'h ' + c;
+    d.dataset.c = c;
+    d.dataset.uid = it.uid;
+    hLayer.appendChild(d);
+  });
+  positionHandles();
+}
+function positionHandles(){
+  const it = items.find(i=>i.uid===selectedUid);
+  if(!it || isFS) return;
+  [...hLayer.children].forEach(d=>{
+    const [x,y] = handleXY(it, d.dataset.c);
+    d.style.left = (x-7)+'px';
+    d.style.top  = (y-7)+'px';
+  });
+}
+function updateHandles(){ buildHandles(); }
+
+function place(el, it){
+  el.style.left   = (it.x / CANVAS.w * 100) + '%';
+  el.style.top    = (it.y / CANVAS.h * 100) + '%';
+  el.style.width  = (it.w / CANVAS.w * 100) + '%';
+  el.style.height = (it.h / CANVAS.h * 100) + '%';
+}
+
+function renderLib(){
+  libGrid.innerHTML = '';
+  MATERIALS.forEach(m=>{
+    const used = items.some(i=>i.mid===m.id);
+    const d = document.createElement('div');
+    d.className = 'mat' + (used?' used':'');
+    d.innerHTML = '<img src="'+m.file+'"><div class="nm">'+m.name+'</div>'+(used?'<span class="badge">已贴</span>':'');
+    d.addEventListener('click',()=>toggleMaterial(m));
+    libGrid.appendChild(d);
+  });
+  cnt.textContent = '已贴 ' + items.length + '/' + (MATERIALS.length + customMaterials.length);
+}
+
+// ---------- 自定义素材库 ----------
+function renderCustomLib(){
+  customGrid.innerHTML = '';
+  const n = document.getElementById('customTabN');
+  const lim = document.getElementById('customLimit');
+  n.textContent = customMaterials.length + '/' + MAX_CUSTOM;
+  lim.textContent = customMaterials.length + '/' + MAX_CUSTOM;
+  document.getElementById('btnUpload').disabled = customMaterials.length >= MAX_CUSTOM;
+  if(customMaterials.length===0){
+    const tip = document.createElement('div');
+    tip.className = 'mat empty-tip';
+    tip.innerHTML = '还没有自定义素材<br>点右上「+ 上传图片」添加（最多 20 张）<br>刷新页面后自定义素材会丢失';
+    customGrid.appendChild(tip);
+    return;
+  }
+  customMaterials.forEach(m=>{
+    const used = items.some(i=>i.mid===m.id);
+    const d = document.createElement('div');
+    d.className = 'mat custom' + (used?' used':'') + (deleteMode?' shake':'');
+    d.dataset.cmid = m.uid;
+    d.innerHTML = '<img src="'+m.dataUrl+'"><div class="nm">'+m.name+'</div>'+(used?'<span class="badge">已贴</span>':'')+'<span class="del" title="删除">×</span>';
+    d.addEventListener('click', e=>{
+      if(e.target.classList.contains('del')){ e.stopPropagation(); deleteCustom(m); return; }
+      if(deleteMode){ e.stopPropagation(); return; }
+      toggleMaterial(m);
+    });
+    bindPress(d, m);
+    customGrid.appendChild(d);
+  });
+}
+
+function bindPress(el, m){
+  el.addEventListener('pointerdown', e=>{
+    if(e.target.classList.contains('del')) return;
+    pressMoved = false;
+    const sx=e.clientX, sy=e.clientY;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(()=>{ if(!pressMoved) enterDeleteMode(); }, 500);
+    const mv = ev=>{ if(Math.abs(ev.clientX-sx)>8 || Math.abs(ev.clientY-sy)>8) pressMoved=true; };
+    const up = ()=>{ clearTimeout(pressTimer); el.removeEventListener('pointermove',mv); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); };
+    el.addEventListener('pointermove',mv);
+    window.addEventListener('pointerup',up);
+    window.addEventListener('pointercancel',up);
+  });
+  el.addEventListener('contextmenu', e=>{ e.preventDefault(); enterDeleteMode(); });
+}
+
+function enterDeleteMode(){
+  if(deleteMode || customMaterials.length===0) return;
+  deleteMode = true;
+  renderCustomLib();
+}
+function exitDeleteMode(){
+  if(!deleteMode) return;
+  deleteMode = false;
+  renderCustomLib();
+}
+function deleteCustom(m){
+  // 同步移除画布上已贴实例
+  const it = items.find(i=>i.mid===m.id);
+  if(it){
+    if(selectedUid===it.uid) clearSelection();
+    it.el.remove();
+    items = items.filter(i=>i!==it);
+  }
+  customMaterials = customMaterials.filter(x=>x!==m);
+  deleteMode = false;
+  renderAllLibs();
+}
+
+function handleFiles(files){
+  const room = MAX_CUSTOM - customMaterials.length;
+  if(room<=0){ alert('自定义素材已达上限（20 张）'); return; }
+  const imgs = [...files].filter(f=>f.type && f.type.startsWith('image/'));
+  if(imgs.length===0) return;
+  let todo = Math.min(imgs.length, room);
+  if(imgs.length>room) alert('最多再添加 '+room+' 张，多余的已忽略');
+  let done = 0;
+  imgs.slice(0,todo).forEach((f,idx)=>{
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      const img = new Image();
+      img.onload = ()=>{
+        // 压缩到最长边 1600px，视觉原样（不改内容）
+        let w=img.naturalWidth, h=img.naturalHeight;
+        const scale = Math.min(1, 1600/Math.max(w,h));
+        w = Math.max(1,Math.round(w*scale)); h = Math.max(1,Math.round(h*scale));
+        const cv = document.createElement('canvas');
+        cv.width=w; cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        const dataUrl = cv.toDataURL('image/jpeg', 0.92);
+        const base = (f.name||('图片'+(customSeq))).replace(/\.[^.]+$/,'');
+        customMaterials.push({
+          id:'cus'+(customSeq++), custom:true, name:base.slice(0,16),
+          dataUrl, w, h, aspect:w/h
+        });
+        done++;
+        if(done===todo){ renderAllLibs(); document.getElementById('customTabN').textContent = customMaterials.length+'/'+MAX_CUSTOM; }
+      };
+      img.onerror = ()=>{
+        done++;
+        if(done===todo) renderAllLibs();
+        alert('有图片无法读取（可能是 HEIC 等不支持的格式），已跳过');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+document.getElementById('btnUpload').addEventListener('click', ()=>fileInput.click());
+fileInput.addEventListener('change', e=>{ handleFiles(e.target.files); fileInput.value=''; });
+
+// tab 切换
+document.querySelectorAll('#libTabs .tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    curTab = tab.dataset.tab;
+    document.querySelectorAll('#libTabs .tab').forEach(t=>t.classList.toggle('on', t===tab));
+    document.getElementById('panelBuiltin').classList.toggle('on', curTab==='builtin');
+    document.getElementById('panelCustom').classList.toggle('on', curTab==='custom');
+    exitDeleteMode();
+  });
+});
+// 点击自定义网格空白处退出删除模式
+customGrid.addEventListener('click', e=>{ if(e.target===customGrid) exitDeleteMode(); });
+
+function toggleMaterial(m){
+  const it = items.find(i=>i.mid===m.id);
+  if(it){
+    // 已贴 → 从结果展示区移除
+    if(selectedUid===it.uid) clearSelection();
+    it.el.remove();
+    items = items.filter(i=>i!==it);
+    renderAllLibs();
+    return;
+  }
+  // 未贴 → 贴入
+  let x,y,w,h;
+  if(m.custom){
+    // 自定义素材：居中，等比缩到画布短边约 40%
+    const targetH = Math.round(CANVAS.h * 0.40);
+    h = targetH;
+    w = Math.round(h * m.aspect);
+    if(w > CANVAS.w * 0.8){ w = Math.round(CANVAS.w * 0.8); h = Math.round(w / m.aspect); }
+    x = Math.round((CANVAS.w - w)/2);
+    y = Math.round((CANVAS.h - h)/2);
+  } else {
+    x=m.x; y=m.y; w=m.w; h=m.h;
+  }
+  const nw = {uid:seq++, mid:m.id, x, y, w, h, aspect:m.aspect, file:m.file, name:m.name, custom:!!m.custom};
+  items.push(nw);
+  buildItemEl(nw);
+  select(nw.uid);
+  renderAllLibs();
+}
+
+function renderAllLibs(){ renderLib(); renderCustomLib(); }
+
+function buildItemEl(it){
+  const d = document.createElement('div');
+  d.className = 'item';
+  d.dataset.uid = it.uid;
+  d.innerHTML = '<img src="'+it.file+'" draggable="false">';
+  place(d, it);
+  d.addEventListener('pointerdown', e=>onDown(e, it, d));
+  stage.appendChild(d);
+  it.el = d;
+}
+
+function syncDOMOrder(){
+  items.forEach(it=>stage.appendChild(it.el));
+}
+
+function select(uid){
+  selectedUid = uid;
+  items.forEach(it=>it.el.classList.toggle('selected', it.uid===uid));
+  updateHandles();
+}
+
+function clearSelection(){ select(null); }
+
+function onDown(e, it, el){
+  e.preventDefault();
+  select(it.uid);
+  const rect = stage.getBoundingClientRect();
+  drag = {it, el, rect, corner:null, sx:e.clientX, sy:e.clientY, ox:it.x, oy:it.y, ow:it.w, oh:it.h};
+  try{ el.setPointerCapture(e.pointerId); }catch(_){}
+}
+
+function onHandleDown(e){
+  e.preventDefault();
+  const h = e.target.closest('.h');
+  if(!h) return;
+  const c = h.dataset.c;
+  const it = items.find(i=>i.uid===Number(h.dataset.uid));
+  if(!it) return;
+  select(it.uid);
+  const rect = stage.getBoundingClientRect();
+  let ax, ay;
+  if(c==='br'){ ax=it.x;      ay=it.y; }
+  if(c==='bl'){ ax=it.x+it.w; ay=it.y; }
+  if(c==='tr'){ ax=it.x;      ay=it.y+it.h; }
+  if(c==='tl'){ ax=it.x+it.w; ay=it.y+it.h; }
+  drag = {it, el:it.el, rect, corner:c, sx:e.clientX, sy:e.clientY, ox:it.x, oy:it.y, ow:it.w, oh:it.h, ax, ay};
+  try{ h.setPointerCapture(e.pointerId); }catch(_){}
+}
+hLayer.addEventListener('pointerdown', onHandleDown);
+
+function onMove(e){
+  if(!drag) return;
+  const d = drag, it = d.it;
+  // 位移量（逻辑坐标），与锚点、手柄 clamp 无关
+  const dxL = (e.clientX - d.sx) / d.rect.width  * CANVAS.w;
+  const dyL = (e.clientY - d.sy) / d.rect.height * CANVAS.h;
+  if(!d.corner){
+    it.x = d.ox + dxL; it.y = d.oy + dyL;
+  } else {
+    const MIN = 40;
+    // 以按下时的原宽 ow 为基准 + 相对位移；右角拉宽、左角反向拉宽
+    const right = (d.corner==='br' || d.corner==='tr');
+    let nw = Math.max(MIN, d.ow + (right ? dxL : -dxL));
+    const nh = nw / it.aspect;
+    // ax/ay 是对角固定点（缩放时保持不动）
+    if(d.corner==='br'){ it.w=nw; it.h=nh; it.x=d.ax;      it.y=d.ay; }
+    if(d.corner==='bl'){ it.w=nw; it.h=nh; it.x=d.ax-nw;   it.y=d.ay; }
+    if(d.corner==='tr'){ it.w=nw; it.h=nh; it.x=d.ax;      it.y=d.ay-nh; }
+    if(d.corner==='tl'){ it.w=nw; it.h=nh; it.x=d.ax-nw;   it.y=d.ay-nh; }
+  }
+  place(d.el, it);
+  positionHandles();
+}
+function onUp(e){ if(drag){ try{drag.el.releasePointerCapture(e.pointerId);}catch(_){} drag=null; } }
+
+window.addEventListener('pointermove', onMove);
+window.addEventListener('pointerup', onUp);
+window.addEventListener('pointercancel', onUp);
+stage.addEventListener('pointerdown', e=>{ if(e.target===stage) clearSelection(); });
+
+function reset(){
+  items.forEach(it=>it.el.remove());
+  items=[]; selectedUid=null; seq=1; deleteMode=false; renderAllLibs(); updateHandles();
+}
+document.getElementById('btnReset').addEventListener('click', reset);
+
+let isFS=false;
+function enterFS(){
+  clearSelection();
+  isFS=true;
+  document.body.classList.add('fullscreen');
+  fitStage();
+  if(!('ontouchstart' in window) && document.documentElement.requestFullscreen){
+    document.documentElement.requestFullscreen().catch(()=>{});
+  }
+}
+function exitFS(){
+  isFS=false;
+  document.body.classList.remove('fullscreen');
+  if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+  fitStage();
+}
+document.getElementById('btnFull').addEventListener('click', ()=> isFS?exitFS():enterFS());
+document.getElementById('fsExit').addEventListener('click', exitFS);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && isFS) exitFS(); });
+document.addEventListener('fullscreenchange', ()=>{
+  if(!document.fullscreenElement && isFS){
+    document.body.classList.remove('fullscreen');
+    isFS=false; fitStage();
+  }
+});
+
+window.addEventListener('resize', fitStage);
+if(window.ResizeObserver) new ResizeObserver(fitStage).observe(stageWrap);
+
+fitStage();
+renderAllLibs();
+</script>
+</body>
+</html>

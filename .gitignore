@@ -1,0 +1,17 @@
+# 本项目无固定构建流程，以下为常见的本地与编辑器产物
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+
+# 环境/私有数据
+.env
+.env.local
+*.local
+
+# 日志
+*.log
